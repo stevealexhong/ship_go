@@ -2407,7 +2407,7 @@ class MainWindow(QMainWindow):
         logo.setAlignment(Qt.AlignCenter)
         name = QLabel("by Steve_Alex")
         name.setObjectName("NavName")
-        tag = QLabel("CJU · CHUANDIAN260318")
+        tag = QLabel("")
         tag.setObjectName("NavTag")
         lay.addWidget(logo)
         lay.addWidget(name)
