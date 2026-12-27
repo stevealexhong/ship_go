@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目介绍</title>
+<meta name="description" content="ship_go项目介绍">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+  /* ===== 设计变量 ===== */
+  :root {
+    --bg: #F6F2FC;
+    --bg-cool: #EDE6F9;
+    --ink: #2A2438;
+    --ink-soft: #5E5674;
+    --ink-faint: #8D85A3;
+    --card: rgba(255, 255, 255, 0.52);
+    --card-strong: rgba(255, 255, 255, 0.68);
+    --card-border: rgba(255, 255, 255, 0.85);
+    --accent: #8B6FD4;
+    --accent-soft: rgba(139, 111, 212, 0.14);
+    --accent-2: #B79CF0;
+    --radius-lg: 28px;
+    --radius-md: 20px;
+    --shadow-card: 0 12px 40px rgba(105, 85, 160, 0.10);
+    --shadow-float: 0 20px 50px rgba(105, 85, 160, 0.16);
+    --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --transition-base: 0.22s ease;
+    --hero-h: clamp(252px, 28vh, 336px); /* 上 : 下 ≈ 1 : 3 */
+    --hero-ink: #FFFFFF;
+    --hero-muted: rgba(255, 255, 255, 0.86);
+    --hero-line: rgba(255, 255, 255, 0.16);
+  }
+
+  /* ===== 基础重置 ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    color: var(--ink);
+    /* 页面背景沿用仿真器界面的淡紫渐变，并叠加一层很淡的海图网格 */
+    background:
+      radial-gradient(60% 46% at 9% 4%, rgba(183, 156, 240, 0.34), transparent 70%),
+      radial-gradient(55% 42% at 94% 12%, rgba(139, 111, 212, 0.22), transparent 70%),
+      linear-gradient(rgba(139, 111, 212, 0.045) 1px, transparent 1px) 0 0 / 72px 72px,
+      linear-gradient(90deg, rgba(139, 111, 212, 0.045) 1px, transparent 1px) 0 0 / 72px 72px,
+      linear-gradient(165deg, #FBF9FE 0%, var(--bg) 38%, var(--bg-cool) 100%);
+    background-attachment: fixed;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  img, svg { display: block; max-width: 100%; height: auto; }
+
+  /* ===== 布局骨架 ===== */
+  .page { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 52px 0 8px; }
+  .section-head { margin-bottom: 32px; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  .kicker::before {
+    content: "";
+    width: 22px; height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: clamp(24px, 3.4vw, 34px);
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  /* ===== 毛玻璃卡片与按钮 ===== */
+  .glass {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 26px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgba(105, 85, 160, 0.10);
+    transition: transform var(--transition-base), box-shadow var(--transition-base), background var(--transition-base), color var(--transition-base);
+  }
+  .btn svg { width: 17px; height: 17px; flex: none; }
+  .btn:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 14px 30px rgba(105, 85, 160, 0.16);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(139, 111, 212, 0.28);
+  }
+  .btn-primary:hover {
+    background: rgba(139, 111, 212, 0.24);
+    color: #6E52BE;
+  }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid rgba(139, 111, 212, 0.45);
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
+
+  /* ===== 上半部分：深色海图头图（底部纯透明渐隐） ===== */
+  .hero {
+    position: relative;
+    height: var(--hero-h);
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(52% 90% at 82% 18%, rgba(183, 156, 240, 0.50), transparent 62%),
+      radial-gradient(46% 82% at 8% 112%, rgba(105, 180, 230, 0.30), transparent 64%),
+      linear-gradient(118deg, #1B1A36 0%, #26275A 46%, #443A80 100%);
+    /* 纯透明度渐隐，与下方淡紫页面衔接 */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 56%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 56%,
+      transparent 100%
+    );
+  }
+  .hero-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 76px 76px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 120% at 60% 30%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(ellipse 90% 120% at 60% 30%, #000 0%, transparent 78%);
+  }
+  .hero-bg::after {
+    content: "";
+    position: absolute;
+    right: 7%;
+    top: 50%;
+    width: 330px;
+    height: 330px;
+    margin-top: -200px;
+    border-radius: 50%;
+    border: 1px solid var(--hero-line);
+    background:
+      radial-gradient(circle at center, transparent 61%, rgba(255, 255, 255, 0.17) 62%, transparent 63%),
+      radial-gradient(circle at center, rgba(255, 255, 255, 0.16) 0 3px, transparent 4px),
+      linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.13) 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(0deg, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.13) 50%, transparent calc(50% + 0.5px));
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  /* Hero 文案靠上排布，底部留出导航栏安全区，避免重叠 */
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 30px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .hero-kicker {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: rgba(226, 214, 255, 0.92);
+  }
+  .hero-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: clamp(26px, 3.4vw, 38px);
+    line-height: 1.2;
+    margin: 0;
+    color: var(--hero-ink);
+    text-shadow: 0 2px 14px rgba(24, 18, 40, 0.55);
+  }
+  .hero-lead {
+    color: var(--hero-muted);
+    font-size: 14.5px;
+    margin: 8px 0 0;
+    max-width: 640px;
+    text-shadow: 0 1px 10px rgba(24, 18, 40, 0.55);
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  .hero-tags li {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 12.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* ===== 位于渐变分界线上的导航栏 ===== */
+  .subnav {
+    position: sticky;
+    top: 16px;
+    z-index: 50;
+    max-width: 1080px;
+    /* 仅上移自身约一半高度，正好压在两背景分界线上 */
+    margin: -24px auto 0;
+    padding: 0 24px;
+    will-change: opacity, transform;
+    /* 重现动画：带轻微回弹落回 */
+    transition:
+      opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.54s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .subnav.is-hidden {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.95);
+    pointer-events: none;
+    /* 消失动画：干脆上滑淡出 */
+    transition:
+      opacity 0.28s ease,
+      transform 0.28s ease;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 16px;
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .nav-back {
+    width: 16px; height: 16px;
+    color: var(--accent);
+    transition: transform 0.2s ease;
+  }
+  .nav-brand:hover .nav-back { transform: translateX(-3px); }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-links a {
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  .nav-links a:hover {
+    color: var(--accent);
+    background: rgba(139, 111, 212, 0.12);
+  }
+
+  /* ===== 图文步骤 ===== */
+  .steps { display: flex; flex-direction: column; gap: 24px; }
+  .step {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    padding: 26px;
+    align-items: center;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+  .step:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-float);
+  }
+  .step:nth-child(even) .step-media { order: 2; }
+
+  .step-media {
+    min-width: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(135deg, #EFE9FA, #E2D8F5);
+    box-shadow: 0 12px 30px rgba(105, 85, 160, 0.14);
+  }
+  .step-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .step:hover .step-media img { transform: scale(1.05); }
+  .step-text { min-width: 0; }
+  /* 地图编辑器是接近 5:4 的对话框截图，单独放宽比例，避免裁掉上下工具栏 */
+  .step-media.is-tall { aspect-ratio: 5 / 4; }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 6px 16px rgba(139, 111, 212, 0.35);
+    margin-bottom: 16px;
+  }
+  .step-text h3 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .step-text p {
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    margin: 0;
+  }
+  .step-text p + p { margin-top: 10px; }
+  .step-text code,
+  .tips code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(139, 111, 212, 0.11);
+    color: #5C43A8;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .cmd {
+    margin: 12px 0 0;
+    padding: 11px 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(139, 111, 212, 0.18);
+    background: rgba(42, 36, 56, 0.055);
+    color: #473C66;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .step-text .cmd + p { margin-top: 12px; }
+  .step-text a {
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(139, 111, 212, 0.35);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .step-text a:hover {
+    color: #6E52BE;
+    border-bottom-color: #6E52BE;
+  }
+
+  /* ===== 注意事项 ===== */
+  .tips-card { padding: 32px 34px; }
+  .tips-card h3 {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 18px;
+  }
+  .tips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tips li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+  .tips li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 10px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 2px 6px rgba(139, 111, 212, 0.4);
+  }
+  .tips li strong { color: var(--ink); font-weight: 600; }
+
+  /* ===== 底部行动区 ===== */
+  .cta-card {
+    text-align: center;
+    padding: 56px 40px;
+    background: var(--card-strong);
+  }
+  .cta-card h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 3.4vw, 34px);
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  .cta-card > p {
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto 30px;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  /* ===== 页脚 ===== */
+  .footer {
+    padding: 56px 0 40px;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 13px;
+  }
+  .footer .nav-brand { margin-bottom: 8px; justify-content: center; }
+  .footer .brand-text { font-size: 14px; color: var(--ink-soft); }
+  .footer p { margin: 0; }
+
+  /* ===== 返回顶部 ===== */
+  .to-top {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 60;
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    color: var(--accent);
+    box-shadow: 0 10px 30px rgba(105, 85, 160, 0.16);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(0.92);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .to-top svg { width: 22px; height: 22px; }
+  .to-top:hover {
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 14px 34px rgba(105, 85, 160, 0.22);
+    transform: translateY(-2px) scale(1);
+  }
+  .to-top.is-show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+
+  /* ===== 滚动入场动画 ===== */
+  .reveal-ready [data-reveal] { opacity: 0; }
+  .reveal-ready [data-reveal].is-visible {
+    animation: fly-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+  @keyframes fly-in {
+    from { opacity: 0; translate: 0 40px; scale: 0.98; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
+  /* ===== 响应式适配 ===== */
+  @media (max-width: 780px) {
+    .step { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+    .step:nth-child(even) .step-media { order: 0; }
+  }
+  @media (max-width: 680px) {
+    :root { --hero-h: clamp(260px, 36vh, 320px); }
+    section { padding-top: 42px; }
+    .hero-inner { padding: 24px 16px 68px; }
+    .hero-bg::after { right: -100px; top: 20%; opacity: 0.55; }
+    .hero-tags li { padding: 4px 10px; font-size: 12px; }
+    .nav-links { display: none; }
+    .cta-card { padding: 44px 24px; }
+    .tips-card { padding: 26px 22px; }
+    .subnav { top: 10px; margin-top: -22px; padding: 0 16px; }
+    .to-top { right: 18px; bottom: 18px; width: 46px; height: 46px; }
+    .to-top svg { width: 20px; height: 20px; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 0 16px; }
+    .cta-actions { flex-direction: column; align-items: center; }
+    .btn { width: 100%; justify-content: center; }
+    .hero-tags li:nth-child(n + 4) { display: none; }
+  }
+
+  /* ===== 减少动画偏好 ===== */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>
+<script>
+  document.documentElement.classList.add('reveal-ready');
+</script>
+</head>
+<body>
+
+<!-- ===== 上半部分：项目主图 ===== -->
+<div class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <p class="hero-kicker">SHIP GO</p>
+    <h1 class="hero-title">船舶运动仿真</h1>
+    <p class="hero-lead">基于 Nomoto / MMG 三自由度模型的海上航行仿真,自由操舵,支持手绘地图、自动航行与多船避碰。</p>
+  </div>
+</div>
+
+<!-- ===== 位于渐变分界线上的导航栏 ===== -->
+<div class="subnav" id="subnav">
+  <nav class="nav glass" aria-label="返回项目主页">
+    <a class="nav-brand" href="https://stevealexhong.github.io/projects/">
+      <svg class="nav-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"></path>
+        <path d="m12 19-7-7 7-7"></path>
+      </svg>
+      <span class="brand-text">返回项目主页</span>
+    </a>
+  </nav>
+</div>
+
+<main class="page">
+
+  <!-- ===== 使用方案 ===== -->
+  <section id="usage">
+    <div class="section-head" data-reveal>
+      <p class="kicker">START</p>
+      <h2 class="section-title">快速开始</h2>
+    </div>
+
+    <div class="steps">
+      <!-- 步骤 01 -->
+      <article class="step glass" data-reveal>
+        <div class="step-media">
+          <img src="1.png" alt="船舶运动仿真启动界面，包含推进力、舵角、运动模型与右侧航行画布">
+        </div>
+        <div class="step-text">
+          <span class="step-num">01</span>
+          <h3>准备工作</h3>
+          <p>其实没什么需要准备的:-)</p>
+          <p>点击<a href="https://github.com/stevealexhong/ship_go/releases">此处</a>，在“Assets”标签下点击带有.exe后缀的蓝色链接开始下载精简版或完整版</p>
+        </div>
+      </article>
+
+      <!-- 步骤 02 -->
+      <article class="step glass" data-reveal>
+        <div class="step-media">
+          <img src="2.png" alt="自由航行界面：推进力 90%、舵角 +6°，画布上留下转向轨迹并出现干扰船">
+        </div>
+        <div class="step-text">
+          <span class="step-num">02</span>
+          <h3>自由航行：推进与舵角</h3>
+          <p>用 <strong>W / S</strong> 或 <strong>↑ / ↓</strong> 调节推进力（加速度），用 <strong>A / D</strong> 或 <strong>← / →</strong> 控制舵角（±35°），（注意：舵角不会自动回正），按<strong>空格</strong>暂停。实时绘制航行轨迹，底部显示航速、航向与舵角读数。</p>
+          <p>左侧可切换 <strong>Nomoto / MMG</strong> 运动模型，调整旋回性 K、追随性 T 与倍速</p>
+        </div>
+      </article>
+
+      <!-- 步骤 03 -->
+      <article class="step glass" data-reveal>
+        <div class="step-media is-tall">
+          <img src="3.png" alt="地图编辑器：2400×1600 地图上的起点、P1–P3 航点、终点与蓝色虚线的 S 形计划航线">
+        </div>
+        <div class="step-text">
+          <span class="step-num">03</span>
+          <h3>手绘一张航海地图</h3>
+          <p>手动绘制地图时，可以输入以调整地图的高度与宽度，左键单击并移动鼠标确定起点的位置和方向，切换模式以标注航点，在标注航点状态下时，右键航点可以把航点设为终点,左键三击可以删除航点，绘制航线状态下，可直接绘制航线。</p>
+          <p>画好后点「<strong>✓ 确认</strong>」，右上角的缩略图会同步显示整张航线地图。</p>
+        </div>
+      </article>
+
+      <!-- 步骤 04 -->
+      <article class="step glass" data-reveal>
+        <div class="step-media">
+          <img src="4.png" alt="自动航行界面：自定义地图、计划航线、干扰船、航向读数与自动航行按钮">
+        </div>
+        <div class="step-text">
+          <span class="step-num">04</span>
+          <h3>自动航行与避障</h3>
+          <p>绘制好航海地图之后勾选「<strong>🧭自动航行</strong>」，内置的自动驾驶会从起点沿着航线航行到终点，并主动避让周围存在的障碍船。</p>
+          <p>勾选「<strong>其他船</strong>」可以随机生成 0–50 艘干扰船，也可以把绿色船只拖进画布手动摆放；点击「<strong>🌊 环境因素设置</strong>」加入水流与风的航行影响因素。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 底部行动区 ===== -->
+  <section id="end">
+    <div class="cta-card glass" data-reveal>
+      <h2>准备好了？</h2>
+      <p>点击下载，立刻开始体验。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://github.com/stevealexhong/ship_go/releases/download/%E5%AE%8C%E6%95%B4%E7%89%88/default.exe" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5"></path><path d="M12 15V3"></path></svg>
+          下载完整版
+        </a>
+        <a class="btn" href="https://github.com/stevealexhong/ship_go/releases/download/%E7%B2%BE%E7%AE%80%E7%89%88/default.exe" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5"></path><path d="M12 15V3"></path></svg>
+          下载精简版
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="footer page">
+  <a class="nav-brand" href="#top">
+    <span class="brand-text">Steve_Alex</span>
+  </a>
+  <p>ship_go</p>
+</footer>
+
+<!-- ===== 返回顶部 ===== -->
+<button class="to-top" type="button" aria-label="返回顶部" title="返回顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5"></path>
+    <path d="m5 12 7-7 7 7"></path>
+  </svg>
+</button>
+
+<!-- ===== 交互脚本 ===== -->
+<script>
+(function () {
+  'use strict';
+
+  /* 1. 导航栏：上滑消失 / 滚回重现 */
+  var subnav = document.getElementById('subnav');
+  if (subnav) {
+    var HIDE_AT = 140;
+    var hidden = false;
+    var ticking = false;
+
+    function updateSubnav() {
+      ticking = false;
+      var shouldHide = window.scrollY > HIDE_AT;
+      if (shouldHide === hidden) return;
+      hidden = shouldHide;
+      subnav.classList.toggle('is-hidden', hidden);
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateSubnav);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', updateSubnav, { passive: true });
+    updateSubnav();
+  }
+
+  /* 2. 返回顶部按钮 */
+  var toTop = document.querySelector('.to-top');
+  if (toTop) {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function updateToTop() {
+      toTop.classList.toggle('is-show', window.scrollY > 400);
+    }
+
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? 'auto' : 'smooth'
+      });
+    });
+
+    window.addEventListener('scroll', updateToTop, { passive: true });
+    updateToTop();
+  }
+
+  /* 3. 滚动入场动画 */
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+  if (items.length) {
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    items.forEach(function (el) {
+      var siblings = Array.prototype.filter.call(el.parentElement.children, function (c) {
+        return c.hasAttribute('data-reveal');
+      });
+      var index = siblings.indexOf(el);
+      if (index > 0) el.style.setProperty('--reveal-delay', (index * 120) + 'ms');
+    });
+
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          } else if (entry.boundingClientRect.top > 0) {
+            entry.target.classList.remove('is-visible');
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+      items.forEach(function (el) { io.observe(el); });
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
